@@ -906,8 +906,10 @@ int idSoundSystemLocal::AsyncUpdateWrite( int inTime ) {
 	int numSpeakers = s_numberOfSpeakers.GetInteger();
 
 	// enable audio hardware caching
-	alcSuspendContext( openalContext );
-
+	//alcSuspendContext( openalContext );
+	if ( !muted && currentSoundWorld && !currentSoundWorld->fpa[ 0 ] ) {
+    currentSoundWorld->MixLoop( sampleTime, numSpeakers, finalMixBuffer );
+	}
 	// let the active sound world mix all the channels in unless muted or avi demo recording
 	if ( !muted && currentSoundWorld && !currentSoundWorld->fpa[0] ) {
 		currentSoundWorld->MixLoop( sampleTime, numSpeakers, finalMixBuffer );
