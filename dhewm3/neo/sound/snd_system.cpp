@@ -1330,8 +1330,7 @@ ALuint idSoundSystemLocal::AllocOpenALSource( idSoundChannel *chan, bool looping
 			}
 
 			// Free hardware resources
-			openalSources[index].chan->ALStop();
-		}
+openalSources[index].chan->ALStop();
 
 		// Initialize structure
 		openalSources[index].startTime = time;
