@@ -468,11 +468,10 @@ void idSoundEmitterLocal::CheckForCompletion( int current44kHzTime ) {
 							chan->leadinSample->PurgeSoundSample();
 						}
 					}
-				} else if ( ( chan->trigger44kHzTime + chan->leadinSample->LengthIn44kHzSamples() < current44kHzTime ) || ( chan->stopped ) ) {
-					chan->Stop();
-
-					// free hardware resources
-					chan->ALStop();
+				} else if ( ( state == AL_STOPPED && !chan->triggered ) || ( chan->trigger44kHzTime + chan->leadinSample->LengthIn44kHzSamples() < current44kHzTime ) || ( chan->stopped ) ) {
+    chan->Stop();
+    // free hardware resources
+    chan->ALStop();
 
 					// if this was an onDemand sound, purge the sample now
 					if ( chan->leadinSample->onDemand ) {
@@ -766,14 +765,11 @@ int idSoundEmitterLocal::StartSound( const idSoundShader *shader, const s_channe
 				}
 
 				chan->Stop();
-
-				// if this was an onDemand sound, purge the sample now
-				if ( chan->leadinSample->onDemand ) {
-					chan->ALStop();
-					chan->leadinSample->PurgeSoundSample();
-				}
-				break;
-			}
+chan->ALStop();
+// if this was an onDemand sound, purge the sample now
+if ( chan->leadinSample->onDemand ) {
+    chan->leadinSample->PurgeSoundSample();
+}
 		}
 	}
 
