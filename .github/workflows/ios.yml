@@ -74,7 +74,7 @@ env:
 jobs:
   build:
     name: DOOM 3
-    runs-on: macos-latest
+    runs-on: macos-13
     # ANGLE's first (uncached) build is long
     timeout-minutes: 330
     outputs:
