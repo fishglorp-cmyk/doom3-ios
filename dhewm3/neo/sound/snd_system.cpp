@@ -907,16 +907,14 @@ int idSoundSystemLocal::AsyncUpdateWrite( int inTime ) {
 
 	// enable audio hardware caching
 	//alcSuspendContext( openalContext );
-	if ( !muted && currentSoundWorld && !currentSoundWorld->fpa[ 0 ] ) {
-    currentSoundWorld->MixLoop( sampleTime, numSpeakers, finalMixBuffer );
-	}
+	
 	// let the active sound world mix all the channels in unless muted or avi demo recording
 	if ( !muted && currentSoundWorld && !currentSoundWorld->fpa[0] ) {
 		currentSoundWorld->MixLoop( sampleTime, numSpeakers, finalMixBuffer );
 	}
 
 	// disable audio hardware caching (this updates ALL settings since last alcSuspendContext)
-	alcProcessContext( openalContext );
+	//alcProcessContext( openalContext );
 
 	CurrentSoundTime = sampleTime;
 
@@ -1331,7 +1329,7 @@ ALuint idSoundSystemLocal::AllocOpenALSource( idSoundChannel *chan, bool looping
 
 			// Free hardware resources
 openalSources[index].chan->ALStop();
-
+}
 		// Initialize structure
 		openalSources[index].startTime = time;
 		openalSources[index].chan = chan;
