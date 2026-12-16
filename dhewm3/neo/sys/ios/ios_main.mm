@@ -54,6 +54,9 @@ along with Doom 3 Source Code.  If not, see <http://www.gnu.org/licenses/>.
 #include "sys/sys_local.h"
 #include "sys/posix/posix_public.h"
 #include "sys/ios/ios_input.h"
+#include "sys/ios/ios_log.h"
+
+#include <sys/sysctl.h>
 
 // the app around the engine (ios/IOSGameData.m)
 extern "C" void IOS_WaitForGameData( void );
@@ -108,6 +111,42 @@ void Sys_Shutdown( void ) {
 
 int Sys_GetSystemRam( void ) {
 	return (int)( [NSProcessInfo processInfo].physicalMemory / ( 1024 * 1024 ) );
+}
+
+// The log players can send (sys/ios/ios_log.h): Documents/doom3-log.txt,
+// started with the app's build, the device and iOS; iOS's memory warnings
+// and the app going to the background and back
+static void StartLog( void ) {
+	NSDictionary *info = [[NSBundle mainBundle] infoDictionary];
+	NSString *number = info[@"SWBuildNumber"];
+	NSString *date = info[@"SWBuildDate"];
+	NSString *version = info[@"CFBundleShortVersionString"];
+	NSString *app = [NSString stringWithFormat:@"DOOM 3 %@ build %@ (%@)",
+		[version isKindOfClass:[NSString class]] ? version : @"?",
+		[number isKindOfClass:[NSString class]] ? number : @"dev",
+		[date isKindOfClass:[NSString class]] ? date : @"no date"];
+	char machine[64] = "unknown";
+	size_t len = sizeof( machine );
+	if ( sysctlbyname( "hw.machine", machine, &len, NULL, 0 ) != 0 ) {
+		idStr::Copynz( machine, "unknown", sizeof( machine ) );
+	}
+	NSString *device = [NSString stringWithFormat:@"%s (%@), %d MB RAM", machine,
+		[UIDevice currentDevice].model, Sys_GetSystemRam()];
+	NSString *path = [[NSString stringWithUTF8String:base_path] stringByAppendingPathComponent:@"doom3-log.txt"];
+	IOS_LogStart( [path fileSystemRepresentation], [app UTF8String], [device UTF8String],
+		[[UIDevice currentDevice].systemVersion UTF8String] );
+
+	NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
+	NSOperationQueue *main = [NSOperationQueue mainQueue];
+	[nc addObserverForName:UIApplicationDidReceiveMemoryWarningNotification object:nil queue:main usingBlock:^( NSNotification *note ) {
+		IOS_LogMemoryWarning();
+	}];
+	[nc addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:main usingBlock:^( NSNotification *note ) {
+		IOS_LogBackground( 1 );
+	}];
+	[nc addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:main usingBlock:^( NSNotification *note ) {
+		IOS_LogBackground( 0 );
+	}];
 }
 
 void Sys_DoStartProcess( const char *exeName, bool dofork ) {
@@ -204,6 +243,7 @@ int main( int argc, char *argv[] ) {
 		IOS_InstallMods();
 
 		SetPaths();
+		StartLog();
 	}
 
 	// some C libraries' locale settings break scanf, strtod etc. with ','
@@ -246,6 +286,10 @@ int main( int argc, char *argv[] ) {
 
 			// the touch controls: shown in play, hidden where a finger is the mouse
 			IOS_TouchFrame();
+
+			// the log's frame times (written only every 5 s of play, and for
+			// a frame over 250 ms)
+			IOS_LogFrame();
 
 			// remember a game switch (the Mods menu sets fs_game and restarts)
 			const char *game = cvarSystem->GetCVarString( "fs_game" );
