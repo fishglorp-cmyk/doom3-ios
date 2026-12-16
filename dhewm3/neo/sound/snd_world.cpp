@@ -1820,6 +1820,18 @@ void idSoundWorldLocal::AddChannelContribution( idSoundEmitterLocal *sound, idSo
 	// do we have anything to add?
 	//
 	if ( volume < SND_EPSILON && chan->lastVolume < SND_EPSILON ) {
+#ifdef D3_IOS
+		// iOS: a looping sound that can't be heard (the player has
+		// walked away from it) gives its OpenAL source back, and starts again
+		// on a new one when it can be heard. Kept, the source of every loop
+		// ever passed stayed in use, playing silently, until a level or save
+		// was loaded: over a long level the pool of sources filled up and
+		// new sounds had to take sources from each other
+		if ( looping && chan->openalSource != 0 && alIsSource( chan->openalSource ) ) {
+			chan->ALStop();
+			chan->triggered = true;
+		}
+#endif
 		return;
 	}
 	chan->lastVolume = volume;
