@@ -33,6 +33,7 @@ class usercmd_t;
 void	IOS_TouchFrame( void );
 void	IOS_AddTouchToUsercmd( usercmd_t &cmd, idVec3 &viewangles );
 bool	IOS_GameHeld( void );	// the game holds still: the weapon wheel is open
+const idVec3 &IOS_ViewOrigin( void );	// where the local player's view is, as the game last said (for the log)
 void	IOS_MenuFrame( void );
 void	IOS_CheatMapChange( void );	// a new level or a saved game loading: the cheat menu's switches end
 bool	IOS_IntroOver( void );	// the intro videos as the game starts are over	// (sys/ios/ios_menu.cpp) what the app's menu asked for

@@ -17,6 +17,9 @@ set(IOS_APP_SOURCES
 )
 target_sources(${DHEWM3BINARY} PRIVATE ${IOS_APP_SOURCES})
 set_source_files_properties(${IOS_APP_SOURCES} PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+# MOVE BUTTONS' rules and the moves kept (plain C, tested off the phone by
+# ios/rig/IOSTouchLayoutTest.c)
+target_sources(${DHEWM3BINARY} PRIVATE "${IOS_APP_DIR}/IOSTouchLayout.c")
 
 configure_file("${IOS_APP_DIR}/Info.plist.in" "${CMAKE_CURRENT_BINARY_DIR}/Info.plist" @ONLY)
 set_target_properties(${DHEWM3BINARY} PROPERTIES

@@ -338,6 +338,10 @@ void IOS_ViewReport( const float *org, const float *angles ) {
 	viewAngles.Set( angles[0], angles[1], angles[2] );
 }
 
+const idVec3 &IOS_ViewOrigin( void ) {
+	return viewOrg;
+}
+
 int IOS_FreezeCam( float *org, float *angles, float *pivot, int *hasPivot ) {
 	if ( !frozen ) {
 		return 0;
