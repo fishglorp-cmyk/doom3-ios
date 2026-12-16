@@ -772,7 +772,7 @@ if ( chan->leadinSample->onDemand ) {
 }
 		}
 	}
-
+}
 	// find a free channel to play the sound on
 	idSoundChannel	*chan;
 	for( i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
